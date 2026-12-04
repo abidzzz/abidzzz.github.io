@@ -1,0 +1,77 @@
+{
+  "_note": "Seed cache. Overwritten by scripts/sync_repos.py when it can reach the GitHub API.",
+  "repos": [
+    {
+      "name": "aurak-course-tree",
+      "description": "Interactive prerequisite map of AURAK courses",
+      "language": "JavaScript",
+      "topics": [],
+      "fork": false,
+      "archived": false,
+      "private": false,
+      "html_url": "https://github.com/abidzzz/aurak-course-tree",
+      "homepage": null,
+      "pushed_at": null
+    },
+    {
+      "name": "Monarch",
+      "description": "3D Godot game",
+      "language": "GDScript",
+      "topics": [],
+      "fork": false,
+      "archived": false,
+      "private": false,
+      "html_url": "https://github.com/abidzzz/Monarch",
+      "homepage": null,
+      "pushed_at": null
+    },
+    {
+      "name": "inventory-gui",
+      "description": "Inventory management GUI",
+      "language": "Python",
+      "topics": [],
+      "fork": false,
+      "archived": false,
+      "private": false,
+      "html_url": "https://github.com/abidzzz/inventory-gui",
+      "homepage": null,
+      "pushed_at": null
+    },
+    {
+      "name": "web-scrapper-api",
+      "description": "Flask + Selenium scraping API",
+      "language": "Python",
+      "topics": [],
+      "fork": false,
+      "archived": false,
+      "private": false,
+      "html_url": "https://github.com/abidzzz/web-scrapper-api",
+      "homepage": null,
+      "pushed_at": null
+    },
+    {
+      "name": "matriX",
+      "description": "Woodoku-style puzzle game",
+      "language": "Python",
+      "topics": [],
+      "fork": false,
+      "archived": false,
+      "private": false,
+      "html_url": "https://github.com/abidzzz/matriX",
+      "homepage": null,
+      "pushed_at": null
+    },
+    {
+      "name": "Saigo",
+      "description": "Discord bot",
+      "language": "Python",
+      "topics": [],
+      "fork": false,
+      "archived": false,
+      "private": false,
+      "html_url": "https://github.com/abidzzz/Saigo",
+      "homepage": null,
+      "pushed_at": null
+    }
+  ]
+}

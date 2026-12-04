@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-label="Illustration of the Honey B radar scope">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#17182a"/><stop offset="1" stop-color="#0b0b14"/></radialGradient>
+  <linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a6e3a1" stop-opacity="0"/><stop offset="1" stop-color="#a6e3a1" stop-opacity=".28"/></linearGradient>
+  <style>
+    text{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:15px;fill:#a6e3a1}
+    .dim{fill:#7f849c}.sel{fill:#cba6f7}.pr{fill:#fab387}
+    .sweep{transform-origin:600px 330px}
+    @media (prefers-reduced-motion:no-preference){.sweep{animation:spin 9s linear infinite}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</defs>
+<rect width="1200" height="640" fill="url(#bg)"/>
+<g fill="none" stroke="#a6e3a1" stroke-opacity=".22" stroke-width="1.2">
+  <circle cx="600" cy="330" r="70"/><circle cx="600" cy="330" r="140"/><circle cx="600" cy="330" r="210"/><circle cx="600" cy="330" r="280"/>
+  <path d="M600 40V620M310 330H890" stroke-opacity=".14"/>
+</g>
+<g class="sweep"><path d="M600 330 L880 330 A280 280 0 0 0 800 132 Z" fill="url(#sw)"/></g>
+<g stroke="#cdd6f4" stroke-opacity=".7" stroke-width="3" stroke-linecap="round" transform="rotate(30 600 330)">
+  <path d="M530 321H670M530 339H670"/>
+</g>
+<path d="M486 214 q22 -34 66 -22 q22 8 20 36" fill="none" stroke="#89b4fa" stroke-opacity=".5" stroke-dasharray="5 6" stroke-width="1.6"/>
+<g>
+  <circle cx="842" cy="214" r="5" fill="#a6e3a1"/><path d="M842 214l-46 28" stroke="#a6e3a1" stroke-opacity=".6"/>
+  <text x="856" y="210">DXB712</text><text x="856" y="228" class="dim">FL060 ↓ 220</text>
+
+  <circle cx="404" cy="268" r="6" fill="#cba6f7"/><circle cx="404" cy="268" r="14" fill="none" stroke="#cba6f7"/><path d="M404 268l52 -24" stroke="#cba6f7" stroke-opacity=".7"/>
+  <text x="256" y="262" class="sel">UAE231</text><text x="256" y="280" class="sel">FL040 ↓ 180</text>
+
+  <circle cx="702" cy="470" r="5" fill="#fab387"/><path d="M702 470l-38 -30" stroke="#fab387" stroke-opacity=".7"/>
+  <text x="716" y="466" class="pr">FDB512</text><text x="716" y="484" class="dim">LOW FUEL</text>
+
+  <circle cx="548" cy="118" r="4" fill="#a6e3a1"/><path d="M548 118l22 36" stroke="#a6e3a1" stroke-opacity=".6"/>
+  <circle cx="318" cy="440" r="4" fill="#a6e3a1"/><path d="M318 440l40 -14" stroke="#a6e3a1" stroke-opacity=".6"/>
+  <circle cx="930" cy="400" r="4" fill="#a6e3a1"/><path d="M930 400l-40 -10" stroke="#a6e3a1" stroke-opacity=".6"/>
+</g>
+<text x="32" y="48" class="dim">HONEY B · OMDB · 30 NM</text>
+<text x="32" y="606" class="pr">LVP ACTIVE</text>
+<text x="1168" y="606" text-anchor="end" class="dim">28 TRACKS</text>
+</svg>

@@ -1,0 +1,155 @@
+{
+  "username": "abidzzz",
+  "autoAdd": false,
+  "hide": [
+    "abidzzz.github.io",
+    "abidzzz"
+  ],
+  "projects": [
+    {
+      "title": "Honey B",
+      "featured": true,
+      "badge": {
+        "text": "9th of 600 · Prize winner · UAE Hackathon 2026",
+        "kind": "alt"
+      },
+      "image": "src/imgs/projects/honeyb.svg",
+      "blurb": "Built with Abin Raj Devarajan: a controller console and a pilot cockpit linked in real time over WebSockets, with rule-based suggested clearances for a fog disruption at a synthetic Dubai airport. I worked on the controller side: radar scope, live traffic list and stand board.",
+      "categories": [
+        "hackathon",
+        "web"
+      ],
+      "tags": [
+        "TypeScript",
+        "Python",
+        "FastAPI",
+        "WebSocket"
+      ],
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/Sedulous-sedu/Honey_B"
+        }
+      ]
+    },
+    {
+      "repo": "aurak-course-tree",
+      "title": "AURAK Study Plan Map",
+      "featured": false,
+      "badge": {
+        "text": "Official AURAK tool",
+        "kind": "live"
+      },
+      "blurb": "The official university tool: 662+ courses mapped with click-to-trace prerequisite chains.",
+      "categories": [
+        "web"
+      ],
+      "tags": [
+        "HTML",
+        "JS",
+        "Python",
+        "University"
+      ],
+      "image": "src/imgs/projects/study.webp",
+      "links": [
+        {
+          "label": "Live demo",
+          "url": "https://aurak.ac.ae/study-plan"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/abidzzz/aurak-course-tree"
+        }
+      ]
+    },
+    {
+      "title": "Emirates Robotics Competition",
+      "private": true,
+      "badge": {
+        "text": "Top 10 of 83 teams",
+        "kind": "alt"
+      },
+      "art": "Top 10",
+      "artLabel": "of 83 · Dubai Future Week",
+      "blurb": "Built ROS 2 navigation, perception and manipulation pipelines for a TIAGo Pro. The code lives in a private repository.",
+      "categories": [
+        "robotics"
+      ],
+      "tags": [
+        "ROS 2",
+        "TIAGo Pro",
+        "Robotics"
+      ]
+    },
+    {
+      "repo": "Monarch",
+      "title": "Monarch",
+      "badge": {
+        "text": "Published on itch.io",
+        "kind": "live"
+      },
+      "blurb": "A 3D Godot game with combat mechanics inspired by the Souls series.",
+      "categories": [
+        "game"
+      ],
+      "tags": [
+        "Godot",
+        "GDScript",
+        "3D"
+      ],
+      "image": "src/imgs/projects/monarch.webp"
+    },
+    {
+      "repo": "Nine_Lives",
+      "title": "Nine Lives",
+      "badge": {
+        "text": "Published on itch.io",
+        "kind": "live"
+      },
+      "blurb": "A fast-paced 2D platformer where a cat gains a new ability with every short, challenging level. Playable in the browser.",
+      "categories": [
+        "game"
+      ],
+      "tags": [
+        "Godot",
+        "2D",
+        "Platformer"
+      ],
+      "image": "src/imgs/projects/Nine_Lives.webp",
+      "links": [
+        {
+          "label": "Play",
+          "url": "https://abidzzz.itch.io/ninelives"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/abidzzz/Nine_Lives"
+        }
+      ]
+    },
+    {
+      "repo": "aurak-catalog",
+      "title": "AURAK Catalog",
+      "blurb": "A React app for tracking course progress: pick your major, drag and drop courses, and tick off the ones you've completed.",
+      "categories": [
+        "web"
+      ],
+      "tags": [
+        "React",
+        "JavaScript",
+        "Drag & drop"
+      ],
+      "image": "src/imgs/projects/aurak-catalog.webp",
+      "links": [
+        {
+          "label": "Live demo",
+          "url": "https://abidzzz.github.io/aurak-catalog/"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/abidzzz/aurak-catalog"
+        }
+      ]
+    }
+  ]
+}
