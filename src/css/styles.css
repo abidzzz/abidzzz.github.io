@@ -164,3 +164,49 @@ footer p{margin:0;color:var(--sub)}
   .term{font-size:13px}.term-body{min-height:260px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.caret{animation:none}*{transition:none!important}}
+
+/* terminal: real-shell prompt, commands bright, output dim */
+.term .ps{font-size:0}
+.term .ps::before{content:"abid@aurak";font-size:13px;color:var(--t-green)}
+.term .ps::after{content:":~$";font-size:13px;color:#89b4fa}
+.ln.cmd{color:#fff;font-weight:600}
+.ln.out{color:#a6adc8}
+.ln.hint{color:var(--t-dim)}
+.ln.err{color:var(--t-red)}
+.ln.think{color:#fab387}
+.term.playing .term-body,.term.playing .term-in{display:none}
+.snake{padding:12px 16px 16px;text-align:center}
+.snake p{margin:0 0 8px;color:var(--t-dim)}
+.snake canvas{display:block;width:100%;max-width:480px;margin:0 auto 10px;background:#181825;border:1px solid #313244;border-radius:10px;touch-action:none}
+.snake button{font:inherit;color:var(--t-mauve);background:none;border:0;cursor:pointer}
+
+/* shimmer */
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-100% 0}}
+h1,.win b,.ln.hint,.ln.think{--c:var(--text);--s:var(--mauve);
+  background:linear-gradient(100deg,var(--c) 40%,var(--s) 50%,var(--c) 60%) 0 0/300% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 5s linear infinite}
+.win b{--c:var(--mauve);--s:var(--pink)}
+.win b small{-webkit-text-fill-color:var(--sub)}
+.ln.hint{--c:#7f849c;--s:#fff;width:fit-content}
+.ln.think{--c:#fab387;--s:#fff;width:fit-content;animation-duration:1.5s}
+.ln.hint.pending{display:none}
+.badge.alt{background:linear-gradient(100deg,var(--peach) 40%,var(--pink) 50%,var(--peach) 60%) 0 0/300% 100%;animation:shimmer 4s linear infinite}
+
+/* iOS-style smooth corners; other browsers keep the normal radius */
+@supports (corner-shape:squircle){
+  .win,.group,.facts,.project-box{border-radius:28px;corner-shape:squircle}
+  .term,.fbtn{border-radius:24px;corner-shape:squircle}
+  .social-icons a{border-radius:20px;corner-shape:squircle}
+  .theme,.snake canvas,code,.tag,.skip{border-radius:14px;corner-shape:squircle}
+}
+@media (prefers-reduced-motion:reduce){h1,.win b,.ln.hint,.ln.think,.badge.alt{animation:none}}
+
+/* more shimmer: headings and the lines worth noticing */
+h2,.shine,.win h3,.featured h3,.cmdline,.more a{--c:var(--text);--s:var(--mauve);
+  background:linear-gradient(100deg,var(--c) 40%,var(--s) 50%,var(--c) 60%) 0 0/300% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 5s linear infinite}
+.more a{--c:var(--mauve);--s:var(--pink);display:inline-block}
+h2,.win h3,.featured h3,.cmdline{width:fit-content}
+.cmdline{margin-inline:auto!important}
+h2 .c,.cmdline .ps{-webkit-text-fill-color:currentColor}
+@media (prefers-reduced-motion:reduce){h2,.shine,.win h3,.featured h3,.cmdline,.more a{animation:none}}

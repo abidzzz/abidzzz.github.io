@@ -46,7 +46,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const go = id => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); };
   const open = url => window.open(url, '_blank', 'noopener');
   const commands = {
-    help: () => ['commands:', '  about  wins  stack  projects  contact', '  github  linkedin  itch  email', '  theme  clear  whoami'],
+    help: () => ['commands:', '  about  wins  stack  projects  contact', '  github  linkedin  itch  email', '  theme  clear  whoami  history', '  snake  neofetch  hire', "  (there are secrets too. tab completes, ↑ recalls)"],
     whoami: () => ['Abid Ullah · Computer Engineering @ AURAK'],
     about: () => (go('about'), ['→ ./about']),
     wins: () => (go('achievements'), ['→ ./wins']),
@@ -60,8 +60,100 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     theme: () => (window.__toggleTheme(), ['theme toggled']),
     clear: () => { out.innerHTML = ''; return []; },
     ls: () => ['about/  wins/  stack/  projects/  contact/'],
-    sudo: () => ['nice try.']
+    sudo: () => ['abid is not in the sudoers file. This incident will be reported.'],
+    rm: () => ["rm: cannot remove '/': nice try."],
+    vim: () => ['you are now stuck in vim. jk, you escaped. rare.'],
+    exit: () => ['logout... just kidding, stay a while.'],
+    history: () => past.map((c, i) => `  ${i + 1}  ${c}`),
+    neofetch: () => ['abid@aurak', '----------', 'OS: Computer Engineering @ AURAK', 'Shell: python · js · c++', 'Editor: whatever compiles', 'Uptime: still shipping'],
+    hire: () => think(['good call. → abidu0329@gmail.com']),
+    snake: () => (snake(), [])
   };
+  const past = [];
+  let at = 0;
+
+  // Claude Code style spinner, then the answer
+  function think(lines) {
+    const verbs = ['Pondering', 'Noodling', 'Percolating', 'Compiling vibes'];
+    const p = print('', 'out think');
+    let i = 0;
+    const id = setInterval(() => {
+      p.textContent = `${'·✢✳✻✽'[i % 5]} ${verbs[(i / 6 | 0) % verbs.length]}…`;
+      if (++i > 18) { clearInterval(id); p.remove(); lines.forEach(l => print(l, 'out')); }
+    }, 110);
+    return [];
+  }
+
+  function snake() {
+    const term = out.closest('.term'), W = 24, H = 16, S = 20;
+    const box = document.createElement('div');
+    box.className = 'snake';
+    box.innerHTML = `<p></p><canvas width="${W * S}" height="${H * S}" tabindex="0" aria-label="Snake game. Arrows or WASD to move, Q to quit."></canvas><button type="button">quit (q)</button>`;
+    term.classList.add('playing');
+    term.append(box);
+    const [info, cv, quit] = box.children, g = cv.getContext('2d');
+    const keys = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
+    let body, dir, next, food, score, dead, id, best = 0;
+    try { best = +localStorage.getItem('snake') || 0; } catch (e) {}
+    const hit = (x, y) => body.some(c => c[0] === x && c[1] === y);
+    const place = () => { do food = [Math.random() * W | 0, Math.random() * H | 0]; while (hit(...food)); };
+    const cell = ([x, y], color) => { g.fillStyle = color; g.beginPath(); g.roundRect ? g.roundRect(x * S + 1, y * S + 1, S - 2, S - 2, 6) : g.rect(x * S + 1, y * S + 1, S - 2, S - 2); g.fill(); };
+    function draw() {
+      g.clearRect(0, 0, cv.width, cv.height);
+      cell(food, '#f38ba8');
+      body.forEach((c, i) => cell(c, i ? '#a6e3a1' : '#cba6f7'));
+      info.textContent = dead ? `game over · score ${score} · tap board or press r to retry` : `score ${score} · best ${best} · swipe or arrows`;
+    }
+    function reset() { body = [[5, 8], [4, 8], [3, 8]]; dir = next = [1, 0]; score = 0; dead = false; place(); draw(); }
+    function step() {
+      if (dead) return;
+      dir = next;
+      const x = body[0][0] + dir[0], y = body[0][1] + dir[1];
+      const eat = x === food[0] && y === food[1];
+      if (!eat) var tail = body.pop();
+      if (x < 0 || y < 0 || x >= W || y >= H || hit(x, y)) { if (tail) body.push(tail); dead = true; return draw(); }
+      body.unshift([x, y]);
+      if (eat) {
+        best = Math.max(best, ++score);
+        try { localStorage.setItem('snake', best); } catch (e) {}
+        place();
+      }
+      draw();
+    }
+    const play = () => { clearInterval(id); id = setInterval(step, 120); };
+    const turn = d => { if (d[0] !== -dir[0] || d[1] !== -dir[1]) next = d; };
+    function end() {
+      clearInterval(id); box.remove(); term.classList.remove('playing');
+      print(`snake exited. score ${score}`, 'out'); input.focus({ preventScroll: true });
+    }
+    box.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      if (k === 'q' || k === 'escape') { e.preventDefault(); end(); }
+      else if (k === 'r' && dead) reset();
+      else if (keys[k]) { e.preventDefault(); turn(keys[k]); }
+    });
+    let sx, sy;
+    cv.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; cv.focus(); if (dead) reset(); });
+    cv.addEventListener('pointerup', e => {
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) turn(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
+    });
+    cv.addEventListener('focus', play);
+    cv.addEventListener('blur', () => clearInterval(id)); // pause when you click away
+    quit.addEventListener('click', end);
+    reset(); cv.focus({ preventScroll: true });
+  }
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      at = Math.max(0, Math.min(past.length, at + (e.key === 'ArrowUp' ? -1 : 1)));
+      input.value = past[at] || '';
+    } else if (e.key === 'Tab' && input.value && !e.shiftKey) {
+      const m = Object.keys(commands).filter(c => c.startsWith(input.value));
+      if (m.length === 1 && m[0] !== input.value) { e.preventDefault(); input.value = m[0]; }
+    } else if (e.ctrlKey && e.key === 'l') { e.preventDefault(); commands.clear(); }
+  });
 
   function print(text, cls) {
     const p = document.createElement('p');
@@ -70,6 +162,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     p.append(document.createTextNode(text));
     out.append(p);
     out.scrollTop = out.scrollHeight;
+    return p;
   }
 
   form.addEventListener('submit', e => {
@@ -78,9 +171,10 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     input.value = '';
     if (!raw) return;
     print(raw, 'cmd');
+    at = past.push(raw);
     const name = raw.split(/\s+/)[0].toLowerCase();
-    const fn = commands[name];
-    if (!fn) return print(`command not found: ${name}. try 'help'`, 'out err');
+    const fn = Object.hasOwn(commands, name) && commands[name];
+    if (!fn) return print(`bash: ${name}: command not found (try 'help')`, 'out err');
     fn().forEach(line => print(line, 'out'));
   });
 })();
