@@ -97,22 +97,48 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     try { best = +localStorage.getItem('snake') || 0; } catch (e) {}
     const hit = (x, y) => body.some(c => c[0] === x && c[1] === y);
     const place = () => { do food = [Math.random() * W | 0, Math.random() * H | 0]; while (hit(...food)); };
-    const cell = ([x, y], color) => { g.fillStyle = color; g.beginPath(); g.roundRect ? g.roundRect(x * S + 1, y * S + 1, S - 2, S - 2, 6) : g.rect(x * S + 1, y * S + 1, S - 2, S - 2); g.fill(); };
+    let prev, at0 = 0, raf;
+    cv.width = W * S * 2; cv.height = H * S * 2; g.scale(2, 2); // sharp on retina
+    const mid = ([x, y]) => [x * S + S / 2, y * S + S / 2];
+    const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    const disc = ([x, y], r, color) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); };
+    function paint() {
+      const now = performance.now(), t = dead ? 1 : Math.min(1, (now - at0) / 120), n = body.length;
+      const head = mid(lerp(prev[0], body[0], t));
+      const tail = mid(lerp(prev[n - 1] || prev[n - 2], body[n - 1], t));
+      const path = [head, ...prev.slice(0, n - 1).map(mid), tail];
+      g.clearRect(0, 0, W * S, H * S);
+      for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) { // dots swell near the head, like the page background
+        const p = mid([x, y]), f = Math.max(0, 1 - Math.hypot(p[0] - head[0], p[1] - head[1]) / 70);
+        disc(p, 1.2 + 1.6 * f, f ? `rgba(203,166,247,${0.25 + 0.6 * f})` : '#45475a');
+      }
+      const glow = Math.sin(now / 220);
+      disc(mid(food), 9 + 2 * glow, 'rgba(243,139,168,.2)');
+      disc(mid(food), 5, '#f38ba8');
+      g.lineCap = g.lineJoin = 'round';
+      for (let i = path.length - 1; i > 0; i--) { // thick at the head, thin at the tail
+        const k = 1 - i / path.length;
+        g.strokeStyle = `hsl(${267 - 52 * (1 - k)} 84% ${76 + 4 * k}%)`;
+        g.lineWidth = 6 + 8 * k;
+        g.beginPath(); g.moveTo(...path[i]); g.lineTo(...path[i - 1]); g.stroke();
+      }
+      disc(head, 7.5, '#cba6f7');
+    }
+    const loop = () => { paint(); raf = requestAnimationFrame(loop); };
     function draw() {
-      g.clearRect(0, 0, cv.width, cv.height);
-      cell(food, '#f38ba8');
-      body.forEach((c, i) => cell(c, i ? '#a6e3a1' : '#cba6f7'));
       info.textContent = dead ? `game over · score ${score} · tap board or press r to retry` : `score ${score} · best ${best} · swipe or arrows`;
     }
-    function reset() { body = [[5, 8], [4, 8], [3, 8]]; dir = next = [1, 0]; score = 0; dead = false; place(); draw(); }
+    function reset() { body = [[5, 8], [4, 8], [3, 8]]; dir = next = [1, 0]; score = 0; dead = false; prev = body.slice(); place(); draw(); }
     function step() {
       if (dead) return;
       dir = next;
+      const before = body.slice();
       const x = body[0][0] + dir[0], y = body[0][1] + dir[1];
       const eat = x === food[0] && y === food[1];
       if (!eat) var tail = body.pop();
-      if (x < 0 || y < 0 || x >= W || y >= H || hit(x, y)) { if (tail) body.push(tail); dead = true; return draw(); }
+      if (x < 0 || y < 0 || x >= W || y >= H || hit(x, y)) { if (tail) body.push(tail); dead = true; prev = body.slice(); return draw(); }
       body.unshift([x, y]);
+      prev = before; at0 = performance.now();
       if (eat) {
         best = Math.max(best, ++score);
         try { localStorage.setItem('snake', best); } catch (e) {}
@@ -123,7 +149,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const play = () => { clearInterval(id); id = setInterval(step, 120); };
     const turn = d => { if (d[0] !== -dir[0] || d[1] !== -dir[1]) next = d; };
     function end() {
-      clearInterval(id); box.remove(); term.classList.remove('playing');
+      clearInterval(id); cancelAnimationFrame(raf); box.remove(); term.classList.remove('playing');
       print(`snake exited. score ${score}`, 'out'); input.focus({ preventScroll: true });
     }
     box.addEventListener('keydown', e => {
@@ -141,7 +167,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     cv.addEventListener('focus', play);
     cv.addEventListener('blur', () => clearInterval(id)); // pause when you click away
     quit.addEventListener('click', end);
-    reset(); cv.focus({ preventScroll: true });
+    reset(); loop(); cv.focus({ preventScroll: true });
   }
 
   input.addEventListener('keydown', e => {

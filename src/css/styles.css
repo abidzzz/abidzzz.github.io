@@ -202,11 +202,14 @@ h1,.win b,.ln.hint,.ln.think{--c:var(--text);--s:var(--mauve);
 @media (prefers-reduced-motion:reduce){h1,.win b,.ln.hint,.ln.think,.badge.alt{animation:none}}
 
 /* more shimmer: headings and the lines worth noticing */
-h2,.shine,.win h3,.featured h3,.cmdline,.more a{--c:var(--text);--s:var(--mauve);
+h2,.shine{--c:var(--text);--s:var(--mauve);
   background:linear-gradient(100deg,var(--c) 40%,var(--s) 50%,var(--c) 60%) 0 0/300% 100%;
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 5s linear infinite}
-.more a{--c:var(--mauve);--s:var(--pink);display:inline-block}
-h2,.win h3,.featured h3,.cmdline{width:fit-content}
-.cmdline{margin-inline:auto!important}
-h2 .c,.cmdline .ps{-webkit-text-fill-color:currentColor}
-@media (prefers-reduced-motion:reduce){h2,.shine,.win h3,.featured h3,.cmdline,.more a{animation:none}}
+h2{width:fit-content}
+h2 .c{-webkit-text-fill-color:currentColor}
+@media (prefers-reduced-motion:reduce){h2,.shine{animation:none}}
+
+/* stronger shine: coloured base, bright wide band */
+h1,h2,.shine,.win b{--c:var(--mauve);--s:#fff}
+[data-theme="light"] :is(h1,h2,.shine,.win b){--s:#ff8fd8}
+h1,h2,.shine,.win b{background-image:linear-gradient(100deg,var(--c) 35%,var(--s) 50%,var(--c) 65%);animation-duration:3s}
