@@ -93,7 +93,9 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     term.append(box);
     const [info, cv, quit] = box.children, g = cv.getContext('2d');
     const keys = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
-    let body, dir, next, food, score, dead, id, best = 0;
+    const SPEED = matchMedia('(pointer: coarse)').matches ? 180 : 120; // ms per step, slower on touch
+    let queue = [];
+    let body, dir, food, score, dead, id, best = 0;
     try { best = +localStorage.getItem('snake') || 0; } catch (e) {}
     const hit = (x, y) => body.some(c => c[0] === x && c[1] === y);
     const place = () => { do food = [Math.random() * W | 0, Math.random() * H | 0]; while (hit(...food)); };
@@ -109,7 +111,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     });
     const disc = ([x, y], r, color) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); };
     function paint() {
-      const now = performance.now(), t = dead ? 1 : Math.min(1, (now - at0) / 120), n = body.length;
+      const now = performance.now(), t = dead ? 1 : Math.min(1, (now - at0) / SPEED), n = body.length;
       const head = lerp(mid(prev[0]), mid(body[0]), t);
       const tail = lerp(mid(prev[n - 1] || prev[n - 2]), mid(body[n - 1]), t);
       const path = [head, ...prev.slice(0, n - 1).map(mid), tail];
@@ -151,10 +153,10 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     function draw() {
       info.textContent = dead ? `game over · score ${score} · tap board or press r to retry` : `score ${score} · best ${best} · swipe or arrows`;
     }
-    function reset() { body = [[5, 8], [4, 8], [3, 8]]; dir = next = [1, 0]; score = 0; dead = false; prev = body.slice(); place(); draw(); }
+    function reset() { body = [[5, 8], [4, 8], [3, 8]]; dir = [1, 0]; queue = []; score = 0; dead = false; prev = body.slice(); place(); draw(); }
     function step() {
       if (dead) return;
-      dir = next;
+      dir = queue.shift() || dir;
       const before = body.slice();
       const x = (body[0][0] + dir[0] + W) % W, y = (body[0][1] + dir[1] + H) % H; // walls loop
       const eat = x === food[0] && y === food[1];
@@ -169,8 +171,11 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       }
       draw();
     }
-    const play = () => { clearInterval(id); id = setInterval(step, 120); };
-    const turn = d => { if (d[0] !== -dir[0] || d[1] !== -dir[1]) next = d; };
+    const play = () => { clearInterval(id); id = setInterval(step, SPEED); };
+    const turn = d => { // remembers two quick turns instead of dropping the first
+      const last = queue[queue.length - 1] || dir;
+      if (queue.length < 2 && Math.abs(d[0]) !== Math.abs(last[0])) queue.push(d);
+    };
     function end() {
       clearInterval(id); cancelAnimationFrame(raf); box.remove(); term.classList.remove('playing');
       print(`snake exited. score ${score}`, 'out'); input.focus({ preventScroll: true });
@@ -181,12 +186,16 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       else if (k === 'r' && dead) reset();
       else if (keys[k]) { e.preventDefault(); turn(keys[k]); }
     });
-    let sx, sy;
+    let sx = null, sy;
     cv.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; cv.focus(); if (dead) reset(); });
-    cv.addEventListener('pointerup', e => {
+    cv.addEventListener('pointermove', e => { // turn mid-swipe, don't wait for the finger to lift
+      if (sx === null) return;
       const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) turn(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 14) return;
+      turn(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
+      sx = e.clientX; sy = e.clientY;
     });
+    ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => (sx = null)));
     cv.addEventListener('focus', play);
     cv.addEventListener('blur', () => clearInterval(id)); // pause when you click away
     quit.addEventListener('click', end);
