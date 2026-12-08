@@ -213,3 +213,11 @@ h2 .c{-webkit-text-fill-color:currentColor}
 h1,h2,.shine,.win b{--c:var(--mauve);--s:#fff}
 [data-theme="light"] :is(h1,h2,.shine,.win b){--s:#ff8fd8}
 h1,h2,.shine,.win b{background-image:linear-gradient(100deg,var(--c) 35%,var(--s) 50%,var(--c) 65%);animation-duration:3s}
+
+/* hover focus: hovered item grows, its neighbours step back */
+@media (hover:hover){
+  :is(.wins,.stack,.project-boxes,.social-icons,.foot-links,.filters)>*{transition:scale .3s,opacity .3s,transform .2s,color .2s,border-color .2s}
+  :is(.wins,.stack,.project-boxes,.social-icons,.foot-links,.filters):has(>:hover)>:not(:hover){scale:.96;opacity:.65}
+  :is(.wins,.stack,.social-icons,.foot-links,.filters)>:hover{scale:1.05}
+  .project-boxes>:hover{scale:1.02}
+}

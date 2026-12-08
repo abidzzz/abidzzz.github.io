@@ -100,12 +100,18 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let prev, at0 = 0, raf;
     cv.width = W * S * 2; cv.height = H * S * 2; g.scale(2, 2); // sharp on retina
     const mid = ([x, y]) => [x * S + S / 2, y * S + S / 2];
-    const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    // move p toward q the short way, so crossing an edge doesn't sweep across the board
+    const lerp = (p, q, t) => p.map((v, i) => {
+      const size = (i ? H : W) * S;
+      let d = q[i] - v;
+      if (Math.abs(d) > size / 2) d -= Math.sign(d) * size;
+      return (v + d * t + size) % size;
+    });
     const disc = ([x, y], r, color) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); };
     function paint() {
       const now = performance.now(), t = dead ? 1 : Math.min(1, (now - at0) / 120), n = body.length;
-      const head = mid(lerp(prev[0], body[0], t));
-      const tail = mid(lerp(prev[n - 1] || prev[n - 2], body[n - 1], t));
+      const head = lerp(mid(prev[0]), mid(body[0]), t);
+      const tail = lerp(mid(prev[n - 1] || prev[n - 2]), mid(body[n - 1]), t);
       const path = [head, ...prev.slice(0, n - 1).map(mid), tail];
       g.clearRect(0, 0, W * S, H * S);
       for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) { // dots swell near the head, like the page background
@@ -115,12 +121,11 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const glow = Math.sin(now / 220);
       disc(mid(food), 9 + 2 * glow, 'rgba(243,139,168,.2)');
       disc(mid(food), 5, '#f38ba8');
-      g.lineCap = g.lineJoin = 'round';
-      for (let i = path.length - 1; i > 0; i--) { // thick at the head, thin at the tail
-        const k = 1 - i / path.length;
-        g.strokeStyle = `hsl(${267 - 52 * (1 - k)} 84% ${76 + 4 * k}%)`;
-        g.lineWidth = 6 + 8 * k;
-        g.beginPath(); g.moveTo(...path[i]); g.lineTo(...path[i - 1]); g.stroke();
+      for (let i = path.length - 1; i > 0; i--) { // many overlapping discs = one even taper
+        for (let j = 0; j < 10; j++) {
+          const k = 1 - (i - j / 10) / (path.length - 1);
+          disc(lerp(path[i], path[i - 1], j / 10), 3.5 + 4 * k, `hsl(${215 + 52 * k} 84% ${80 - 4 * k}%)`);
+        }
       }
       disc(head, 7.5, '#cba6f7');
     }
@@ -133,10 +138,10 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (dead) return;
       dir = next;
       const before = body.slice();
-      const x = body[0][0] + dir[0], y = body[0][1] + dir[1];
+      const x = (body[0][0] + dir[0] + W) % W, y = (body[0][1] + dir[1] + H) % H; // walls loop
       const eat = x === food[0] && y === food[1];
       if (!eat) var tail = body.pop();
-      if (x < 0 || y < 0 || x >= W || y >= H || hit(x, y)) { if (tail) body.push(tail); dead = true; prev = body.slice(); return draw(); }
+      if (hit(x, y)) { if (tail) body.push(tail); dead = true; prev = body.slice(); return draw(); }
       body.unshift([x, y]);
       prev = before; at0 = performance.now();
       if (eat) {
