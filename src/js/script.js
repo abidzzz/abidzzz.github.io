@@ -279,7 +279,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const GAP = 28, R = 175, PUSH = 24;
   let W, H, dpr, n, hx, hy, ox, oy, c;
   const m = { x: -9999, y: -9999, on: false, g: 0 };
-  let running = false, box = null, over = false, bg = 0;
+  let running = false;
 
   const rgb = hex => { hex = hex.trim().replace('#', ''); return [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16)).join(','); };
   function readColors() {
@@ -304,10 +304,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const target = m.on ? 1 : 0;
     m.g += (target - m.g) * 0.12;
     if (Math.abs(target - m.g) < 0.01) m.g = target;
-    bg += ((over ? 1 : 0) - bg) * 0.12;
-    if (Math.abs((over ? 1 : 0) - bg) < 0.01) bg = over ? 1 : 0;
-    const rc = bg > 0 && box.getBoundingClientRect();
-    let active = m.g !== target || bg !== (over ? 1 : 0);
+    let active = m.g !== target;
     // Effect lives in the hero only: fades out as you scroll so reading stays calm
     const eff = m.g * Math.max(0, 1 - scrollY / (H * 0.6));
 
@@ -333,21 +330,11 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
           tx = dx / d * push; ty = dy / d * push;
         }
       }
-      let h = f * eff;
-      if (rc) {
-        const dx = hx[k] - Math.max(rc.left, Math.min(hx[k], rc.right)), dy = hy[k] - Math.max(rc.top, Math.min(hy[k], rc.bottom));
-        const d = Math.hypot(dx, dy);
-        if (d > 0 && d < 80) {
-          const s = (1 - d / 80) * bg;
-          tx += dx / d * s * 14; ty += dy / d * s * 14;
-          h = Math.max(h, s);
-        }
-      }
       ox[k] += (tx - ox[k]) * 0.16; oy[k] += (ty - oy[k]) * 0.16;
       if (Math.abs(tx - ox[k]) > 0.03 || Math.abs(ty - oy[k]) > 0.03) active = true;
       else { ox[k] = tx; oy[k] = ty; }
       const x = hx[k] + ox[k], y = hy[k] + oy[k];
-      if (h > 0.02) near.push(x, y, h);
+      if (f > 0.02) near.push(x, y, f * eff);
       else { ctx.moveTo(x + 1, y); ctx.arc(x, y, 1, 0, 6.2832); }
     }
     ctx.fill();
@@ -366,13 +353,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (interactive) {
     addEventListener('pointermove', e => { m.x = e.clientX; m.y = e.clientY; m.on = true; wake(); }, { passive: true });
-    addEventListener('scroll', () => { if (m.g || bg) wake(); }, { passive: true });
-    document.addEventListener('pointerover', e => {
-      const t = e.target.closest('.win, .project-box, .group li, .social-icons a, .fbtn, .chip');
-      over = !!t;
-      if (t) box = t;
-      wake();
-    });
-    document.documentElement.addEventListener('mouseleave', () => { m.on = false; over = false; wake(); });
+    addEventListener('scroll', () => { if (m.g) wake(); }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => { m.on = false; wake(); });
   }
 })();
