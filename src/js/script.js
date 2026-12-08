@@ -99,7 +99,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     try { best = +localStorage.getItem('snake') || 0; } catch (e) {}
     const hit = (x, y) => body.some(c => c[0] === x && c[1] === y);
     const place = () => { do food = [Math.random() * W | 0, Math.random() * H | 0]; while (hit(...food)); };
-    let prev, at0 = 0, raf, boom = 0, bits = [], crash;
+    let prev, at0 = 0, raf, boom = 0, crash;
     cv.width = W * S * 2; cv.height = H * S * 2; g.scale(2, 2); // sharp on retina
     const mid = ([x, y]) => [x * S + S / 2, y * S + S / 2];
     // move p toward q the short way, so crossing an edge doesn't sweep across the board
@@ -134,24 +134,19 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
     function explode() {
       boom = performance.now();
-      bits = body.flatMap(c => Array.from({ length: 7 }, () => {
-        const a = Math.random() * 6.2832, v = 30 + Math.random() * 130;
-        return { p: mid(c), vx: Math.cos(a) * v, vy: Math.sin(a) * v };
-      }));
       if (!reduce) cv.animate([0, -9, 8, -6, 4, -2, 0].map(x => ({ transform: `translateX(${x}px)` })), 600);
     }
-    // 0-1.8s: frozen snake blinks at the crash spot. Then it breaks apart slowly. Then GAME OVER.
+    // frozen at the crash spot, then it vanishes, then GAME OVER
     function wreck(now) {
       const age = (now - boom) / 1000, blink = (age * 3 | 0) % 2 === 0, [cx, cy] = mid(crash);
-      if (age < 1.8) body.forEach(c => disc(mid(c), 7, '#cba6f7'));
-      else {
-        const t = (age - 1.8) * 0.45, left = Math.max(0, 1 - t);
-        for (const b of bits) disc([b.p[0] + b.vx * t, b.p[1] + b.vy * t], 4 * left, '#cba6f7');
-      }
+      // after 1.2s the segments vanish one by one, tail first, ending at the head
+      const per = Math.min(0.12, 1.8 / body.length);
+      const gone = Math.max(0, Math.floor((age - 1.2) / per));
+      body.slice(0, Math.max(0, body.length - gone)).forEach(c => disc(mid(c), 7, '#cba6f7'));
       g.strokeStyle = '#f38ba8'; g.lineWidth = 3;
       g.strokeRect(cx - 11, cy - 11, 22, 22);
       if (blink) disc([cx, cy], 8, '#f38ba8');
-      if (age < 2.4) return;
+      if (age < 1.2 + per * body.length + 0.3) return;
       const top = cy > H * S / 2 ? H * S * 0.28 : H * S * 0.68; // keep the text off the crash spot
       const text = (str, y, size, color) => {
         g.font = `${size}px "Press Start 2P",monospace`; g.fillStyle = color; g.fillText(str, W * S / 2, y);
