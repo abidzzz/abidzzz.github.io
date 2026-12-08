@@ -97,7 +97,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     try { best = +localStorage.getItem('snake') || 0; } catch (e) {}
     const hit = (x, y) => body.some(c => c[0] === x && c[1] === y);
     const place = () => { do food = [Math.random() * W | 0, Math.random() * H | 0]; while (hit(...food)); };
-    let prev, at0 = 0, raf;
+    let prev, at0 = 0, raf, boom = 0, bits = [];
     cv.width = W * S * 2; cv.height = H * S * 2; g.scale(2, 2); // sharp on retina
     const mid = ([x, y]) => [x * S + S / 2, y * S + S / 2];
     // move p toward q the short way, so crossing an edge doesn't sweep across the board
@@ -121,6 +121,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const glow = Math.sin(now / 220);
       disc(mid(food), 9 + 2 * glow, 'rgba(243,139,168,.2)');
       disc(mid(food), 5, '#f38ba8');
+      if (dead) return wreck(now);
       for (let i = path.length - 1; i > 0; i--) { // many overlapping discs = one even taper
         for (let j = 0; j < 10; j++) {
           const k = 1 - (i - j / 10) / (path.length - 1);
@@ -128,6 +129,23 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
         }
       }
       disc(head, 7.5, '#cba6f7');
+    }
+    function explode() {
+      boom = performance.now();
+      bits = body.flatMap(c => Array.from({ length: 7 }, () => {
+        const a = Math.random() * 6.2832, v = 30 + Math.random() * 130;
+        return { p: mid(c), vx: Math.cos(a) * v, vy: Math.sin(a) * v };
+      }));
+      if (!reduce) cv.animate([0, -9, 8, -6, 4, -2, 0].map(x => ({ transform: `translateX(${x}px)` })), 380);
+    }
+    function wreck(now) {
+      const age = (now - boom) / 1000, left = Math.max(0, 1 - age);
+      for (const b of bits) disc([b.p[0] + b.vx * age, b.p[1] + b.vy * age + 60 * age * age], 4 * left, '#cba6f7');
+      g.fillStyle = `rgba(243,139,168,${Math.max(0, 0.4 - age)})`; g.fillRect(0, 0, W * S, H * S);
+      g.fillStyle = '#f38ba8'; g.textAlign = 'center'; g.font = '600 30px "JetBrains Mono",monospace';
+      g.fillText('segfault', W * S / 2, H * S / 2);
+      g.fillStyle = '#a6adc8'; g.font = '14px "JetBrains Mono",monospace';
+      g.fillText('(core dumped)', W * S / 2, H * S / 2 + 24);
     }
     const loop = () => { paint(); raf = requestAnimationFrame(loop); };
     function draw() {
@@ -141,7 +159,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const x = (body[0][0] + dir[0] + W) % W, y = (body[0][1] + dir[1] + H) % H; // walls loop
       const eat = x === food[0] && y === food[1];
       if (!eat) var tail = body.pop();
-      if (hit(x, y)) { if (tail) body.push(tail); dead = true; prev = body.slice(); return draw(); }
+      if (hit(x, y)) { if (tail) body.push(tail); dead = true; prev = body.slice(); explode(); return draw(); }
       body.unshift([x, y]);
       prev = before; at0 = performance.now();
       if (eat) {
@@ -261,7 +279,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const GAP = 28, R = 175, PUSH = 24;
   let W, H, dpr, n, hx, hy, ox, oy, c;
   const m = { x: -9999, y: -9999, on: false, g: 0 };
-  let running = false;
+  let running = false, box = null, over = false, bg = 0;
 
   const rgb = hex => { hex = hex.trim().replace('#', ''); return [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16)).join(','); };
   function readColors() {
@@ -286,7 +304,10 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const target = m.on ? 1 : 0;
     m.g += (target - m.g) * 0.12;
     if (Math.abs(target - m.g) < 0.01) m.g = target;
-    let active = m.g !== target;
+    bg += ((over ? 1 : 0) - bg) * 0.12;
+    if (Math.abs((over ? 1 : 0) - bg) < 0.01) bg = over ? 1 : 0;
+    const rc = bg > 0 && box.getBoundingClientRect();
+    let active = m.g !== target || bg !== (over ? 1 : 0);
     // Effect lives in the hero only: fades out as you scroll so reading stays calm
     const eff = m.g * Math.max(0, 1 - scrollY / (H * 0.6));
 
@@ -312,11 +333,21 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
           tx = dx / d * push; ty = dy / d * push;
         }
       }
+      let h = f * eff;
+      if (rc) {
+        const dx = hx[k] - Math.max(rc.left, Math.min(hx[k], rc.right)), dy = hy[k] - Math.max(rc.top, Math.min(hy[k], rc.bottom));
+        const d = Math.hypot(dx, dy);
+        if (d > 0 && d < 80) {
+          const s = (1 - d / 80) * bg;
+          tx += dx / d * s * 14; ty += dy / d * s * 14;
+          h = Math.max(h, s);
+        }
+      }
       ox[k] += (tx - ox[k]) * 0.16; oy[k] += (ty - oy[k]) * 0.16;
       if (Math.abs(tx - ox[k]) > 0.03 || Math.abs(ty - oy[k]) > 0.03) active = true;
       else { ox[k] = tx; oy[k] = ty; }
       const x = hx[k] + ox[k], y = hy[k] + oy[k];
-      if (f > 0.02) near.push(x, y, f * eff);
+      if (h > 0.02) near.push(x, y, h);
       else { ctx.moveTo(x + 1, y); ctx.arc(x, y, 1, 0, 6.2832); }
     }
     ctx.fill();
@@ -335,7 +366,13 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (interactive) {
     addEventListener('pointermove', e => { m.x = e.clientX; m.y = e.clientY; m.on = true; wake(); }, { passive: true });
-    addEventListener('scroll', () => { if (m.g) wake(); }, { passive: true });
-    document.documentElement.addEventListener('mouseleave', () => { m.on = false; wake(); });
+    addEventListener('scroll', () => { if (m.g || bg) wake(); }, { passive: true });
+    document.addEventListener('pointerover', e => {
+      const t = e.target.closest('.win, .project-box, .group li, .social-icons a, .fbtn, .chip');
+      over = !!t;
+      if (t) box = t;
+      wake();
+    });
+    document.documentElement.addEventListener('mouseleave', () => { m.on = false; over = false; wake(); });
   }
 })();

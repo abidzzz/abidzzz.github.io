@@ -216,8 +216,8 @@ h1,h2,.shine,.win b{background-image:linear-gradient(100deg,var(--c) 35%,var(--s
 
 /* hover focus: hovered item grows, its neighbours step back */
 @media (hover:hover){
-  :is(.wins,.stack,.project-boxes,.social-icons,.foot-links,.filters)>*{transition:scale .3s,opacity .3s,transform .2s,color .2s,border-color .2s}
-  :is(.wins,.stack,.project-boxes,.social-icons,.foot-links,.filters):has(>:hover)>:not(:hover){scale:.96;opacity:.65}
-  :is(.wins,.stack,.social-icons,.foot-links,.filters)>:hover{scale:1.05}
+  :is(.wins,.group ul,.project-boxes,.social-icons,.foot-links,.filters)>*{transition:scale .3s,opacity .3s,transform .2s,color .2s,border-color .2s}
+  :is(.wins,.group ul,.project-boxes,.social-icons,.foot-links,.filters):has(>:hover)>:not(:hover){scale:.96;opacity:.65}
+  :is(.wins,.group ul,.social-icons,.foot-links,.filters)>:hover{scale:1.05}
   .project-boxes>:hover{scale:1.02}
 }
